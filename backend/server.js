@@ -123,17 +123,10 @@ async function start() {
     const path = require('path')
     const sessionPath = path.join(__dirname, 'wa_session')
 
-    // Restaurar sesión de WhatsApp desde variable (para el día del cambio)
-    const credsB64 = process.env.WA_CREDS_B64
-    if (credsB64) {
-      const credsPath = path.join(sessionPath, 'creds.json')
-      if (!fs.existsSync(credsPath)) {
-        fs.writeFileSync(credsPath, Buffer.from(credsB64, 'base64').toString('utf8'))
-        console.log('creds.json restaurado desde WA_CREDS_B64')
-      } else {
-        console.log('creds.json ya existe, no se restaura')
-      }
-    }
+    
+    // No restaurar credenciales antiguas desde WA_CREDS_B64.
+    // Si la sesión fue invalidada, la clienta deberá vincular WhatsApp nuevamente.
+
 
     const hasSession = fs.existsSync(path.join(sessionPath, 'creds.json'))
     if (hasSession) {
