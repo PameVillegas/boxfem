@@ -97,6 +97,7 @@ export const portalAPI = {
   getProfile: (config) => api.get('/portal/profile', config),
   getPayments: (config) => api.get('/portal/payments', config),
   getAttendance: (config) => api.get('/portal/attendance', config),
+  getYearSummary: (config) => api.get('/portal/year-summary', config),
   getClasses: (config) => api.get('/portal/classes', config),
   enroll: (classId, config) => api.post(`/portal/classes/${classId}/enroll`, {}, config),
   unenroll: (classId, config) => api.post(`/portal/classes/${classId}/unenroll`, {}, config)

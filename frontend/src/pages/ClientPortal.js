@@ -3,6 +3,7 @@ import { Card, Typography, Input, Button, message, Tag, List, Space, Spin, Empty
 import { UserOutlined, LockOutlined, CalendarOutlined, DollarOutlined, CheckCircleOutlined, LogoutOutlined, ClockCircleOutlined, EnvironmentOutlined, InstagramOutlined, HomeOutlined, TrophyOutlined, DeleteOutlined, PlusOutlined, LineChartOutlined } from '@ant-design/icons'
 import { portalAPI, phrasesAPI, attendanceAPI, weightRecordsAPI, settingsAPI } from '../services/api'
 import FemmBoxModo, { getModo } from '../components/FemmBoxModo'
+import YearSummary from '../components/YearSummary'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import dayjs from 'dayjs'
@@ -294,6 +295,7 @@ function ClientPortal() {
     { key: 'entrenos', icon: <CalendarOutlined />, label: 'Entrenos' },
     { key: 'pagos', icon: <DollarOutlined />, label: 'Pagos' },
     { key: 'progreso', icon: <LineChartOutlined />, label: 'Progreso' },
+    { key: 'year', icon: <TrophyOutlined />, label: 'Mi año' },
     { key: 'perfil', icon: <UserOutlined />, label: 'Quien soy?' }
   ]
 
@@ -746,6 +748,8 @@ function ClientPortal() {
           </Modal>
         </div>
       )}
+
+      {activeTab === 'year' && <YearSummary />}
 
       {/* ===== PERFIL ===== */}
       {activeTab === 'perfil' && (

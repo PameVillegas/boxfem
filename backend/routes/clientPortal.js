@@ -128,6 +128,85 @@ router.get('/attendance', clientAuth, async (req, res) => {
   }
 })
 
+// Resumen anual 2026 de la alumna (consulta de solo lectura)
+router.get('/year-summary', clientAuth, async (req, res) => {
+  try {
+    const attendance = await Attendance.findAll({
+      attributes: ['date'],
+      where: {
+        clientId: req.clientId,
+        date: {
+          [Op.gte]: '2026-01-01',
+          [Op.lt]: '2027-01-01'
+        }
+      },
+      order: [['date', 'ASC']]
+    })
+
+    const monthNames = [
+      'Enero', 'Febrero', 'Marzo', 'Abril',
+      'Mayo', 'Junio', 'Julio', 'Agosto',
+      'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ]
+
+    const monthlyCounts = monthNames.map((month, index) => ({
+      month,
+      count: attendance.filter(item => {
+        const date = String(item.date)
+        return Number(date.substring(5, 7)) === index + 1
+      }).length
+    }))
+
+    const totalAttendances = attendance.length
+    const activeMonths = monthlyCounts.filter(item => item.count > 0).length
+    const maxMonthCount = Math.max(0, ...monthlyCounts.map(item => item.count))
+    const mostActiveMonth = maxMonthCount > 0
+      ? monthlyCounts.find(item => item.count === maxMonthCount).month
+      : null
+
+    const uniqueDates = [...new Set(
+      attendance.map(item => String(item.date).substring(0, 10))
+    )].sort()
+
+    let currentStreak = 0
+    let longestStreak = 0
+    let previousDate = null
+
+    for (const date of uniqueDates) {
+      const currentDate = dayjs(date)
+      const isConsecutive = previousDate &&
+        currentDate.diff(dayjs(previousDate), 'day') === 1
+
+      currentStreak = isConsecutive ? currentStreak + 1 : 1
+      longestStreak = Math.max(longestStreak, currentStreak)
+      previousDate = date
+    }
+
+    const achievements = [
+      { id: 'primer-paso', title: 'Primer paso', description: 'Registraste tu primera asistencia', threshold: 1 },
+      { id: 'constancia', title: 'Constancia', description: 'Alcanzaste 10 entrenamientos', threshold: 10 },
+      { id: 'compromiso', title: 'Compromiso', description: 'Alcanzaste 25 entrenamientos', threshold: 25 },
+      { id: 'imparable', title: 'Imparable', description: 'Alcanzaste 50 entrenamientos', threshold: 50 },
+      { id: 'leyenda', title: 'Leyenda Femmbox', description: 'Alcanzaste 100 entrenamientos', threshold: 100 }
+    ].map(item => ({
+      ...item,
+      unlocked: totalAttendances >= item.threshold
+    }))
+
+    res.json({
+      year: 2026,
+      totalAttendances,
+      activeMonths,
+      mostActiveMonth,
+      monthlyCounts,
+      longestStreak,
+      achievements
+    })
+  } catch (error) {
+    console.error('Error al generar resumen anual:', error)
+    res.status(500).json({ error: 'No se pudo generar el resumen anual' })
+  }
+})
 // Elegir o cambiar el modo de una asistencia. Solo el mismo dia (Argentina).
 // Es opcional: si la alumna no lo elige, la asistencia queda registrada y el
 // modo permanece en NULL. Este endpoint nunca crea ni borra asistencias.
