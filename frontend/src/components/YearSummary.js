@@ -22,7 +22,9 @@ function YearSummary() {
     setError(false)
 
     try {
-      const response = await portalAPI.getYearSummary()
+      const token = localStorage.getItem('clientToken')
+      const config = { headers: { Authorization: `Bearer ${token}` } }
+      const response = await portalAPI.getYearSummary(config)
       setSummary(response.data)
     } catch (err) {
       console.error('Error al cargar resumen anual:', err)
